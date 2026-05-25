@@ -1,0 +1,1340 @@
+bash
+
+cat > /home/claude/omar595.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>595</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080808;--bg2:#101010;--bg3:#161616;--bg4:#1e1e1e;--bg5:#252525;
+  --b1:#2a2a2a;--b2:#333;--b3:#444;
+  --t1:#f8f8f8;--t2:#999;--t3:#555;
+  --acc:#e8ff47;--acc2:#00e5ff;--acc3:#ff4d6d;--acc4:#a855f7;--acc5:#22c55e;
+  --r:6px;--r2:10px;--r3:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--t1);font-family:'Space Grotesk',sans-serif;font-size:14px}
+
+/* ── LOGIN ── */
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:0}
+.l-logo{font-family:'Space Mono',monospace;font-size:96px;font-weight:700;color:var(--acc);letter-spacing:-8px;line-height:1;margin-bottom:4px}
+.l-sub{color:var(--t3);font-size:11px;letter-spacing:4px;text-transform:uppercase;margin-bottom:40px}
+.l-box{width:280px;display:flex;flex-direction:column;gap:10px}
+.l-box input{background:var(--bg3);border:1px solid var(--b1);color:var(--t1);border-radius:var(--r);padding:12px 16px;font-family:'Space Grotesk',sans-serif;font-size:14px;outline:none;transition:.15s}
+.l-box input:focus{border-color:var(--acc)}
+.l-btn{background:var(--acc);color:#000;border:none;border-radius:var(--r);padding:13px;font-family:'Space Mono',monospace;font-weight:700;font-size:13px;letter-spacing:2px;cursor:pointer;transition:.15s}
+.l-btn:hover{opacity:.85}
+.l-err{color:var(--acc3);font-size:12px;text-align:center;min-height:16px}
+
+/* ── SHELL ── */
+#app{display:none;height:100vh;display:none;flex-direction:column}
+.bar{height:48px;background:var(--bg2);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 20px;gap:0;flex-shrink:0}
+.bar-brand{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--acc);letter-spacing:-2px;margin-right:24px;flex-shrink:0}
+.bar-nav{display:flex;gap:1px;flex:1;overflow-x:auto}
+.bar-nav::-webkit-scrollbar{display:none}
+.nav-btn{background:none;border:none;color:var(--t3);font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:500;padding:5px 12px;border-radius:5px;cursor:pointer;white-space:nowrap;transition:.15s;letter-spacing:.3px}
+.nav-btn:hover{color:var(--t1);background:var(--bg3)}
+.nav-btn.on{color:var(--acc);background:var(--bg3)}
+.bar-right{display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0}
+.bar-clock{font-family:'Space Mono',monospace;font-size:12px;color:var(--t3)}
+.notif-dot{width:20px;height:20px;border-radius:50%;background:var(--acc3);color:#fff;font-size:9px;font-weight:700;display:none;align-items:center;justify-content:center;cursor:pointer}
+.bar-logout{background:none;border:1px solid var(--b1);color:var(--t3);font-size:11px;padding:4px 10px;border-radius:5px;cursor:pointer}
+.bar-logout:hover{border-color:var(--acc3);color:var(--acc3)}
+
+/* ── LAYOUT ── */
+.shell{flex:1;overflow:hidden;display:flex}
+.page{display:none;flex:1;overflow-y:auto;padding:24px;max-width:1280px;margin:0 auto;width:100%}
+.page.on{display:block}
+.page::-webkit-scrollbar{width:4px}
+.page::-webkit-scrollbar-track{background:var(--bg)}
+.page::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+
+/* ── AI PANEL ── */
+#ai-panel{width:340px;border-left:1px solid var(--b1);display:flex;flex-direction:column;background:var(--bg2);flex-shrink:0;transition:.25s}
+#ai-panel.closed{width:0;border:none;overflow:hidden}
+.ai-head{padding:14px 16px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ai-head span{font-size:12px;font-weight:600;color:var(--acc2);letter-spacing:1px;text-transform:uppercase}
+.ai-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ai-msgs::-webkit-scrollbar{width:3px}
+.ai-msgs::-webkit-scrollbar-thumb{background:var(--b2)}
+.ai-bubble{padding:10px 12px;border-radius:var(--r2);font-size:13px;line-height:1.55;max-width:100%}
+.ai-bubble.user{background:var(--bg4);border:1px solid var(--b2);align-self:flex-end;color:var(--t1)}
+.ai-bubble.bot{background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.2);color:var(--t1)}
+.ai-bubble.bot b,.ai-bubble.bot strong{color:var(--acc2)}
+.ai-input-row{padding:10px 12px;border-top:1px solid var(--b1);display:flex;gap:8px;flex-shrink:0}
+.ai-input-row input{flex:1;background:var(--bg3);border:1px solid var(--b1);color:var(--t1);border-radius:var(--r);padding:9px 12px;font-family:'Space Grotesk',sans-serif;font-size:13px;outline:none}
+.ai-input-row input:focus{border-color:var(--acc2)}
+.ai-send{background:var(--acc2);color:#000;border:none;border-radius:var(--r);width:36px;height:36px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ai-send:hover{opacity:.8}
+.ai-thinking{color:var(--t3);font-size:12px;font-style:italic;padding:6px 12px}
+.ai-pill{background:var(--bg3);border:1px solid var(--b2);color:var(--t2);font-size:11px;padding:4px 10px;border-radius:20px;cursor:pointer;margin:2px;transition:.15s;display:inline-block}
+.ai-pill:hover{border-color:var(--acc2);color:var(--acc2)}
+
+/* ── COMMON ── */
+h2.pt{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;margin-bottom:20px;letter-spacing:-1px}
+.card{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r3);padding:18px}
+.card+.card{margin-top:12px}
+.ct{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+input,select,textarea{background:var(--bg3);border:1px solid var(--b1);color:var(--t1);border-radius:var(--r);padding:9px 12px;font-family:'Space Grotesk',sans-serif;font-size:13px;width:100%;outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc2)}
+select option{background:var(--bg3)}
+textarea{resize:vertical;min-height:72px}
+.btn{padding:9px 16px;border-radius:var(--r);border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.ba{background:var(--acc);color:#000}
+.ba:hover{opacity:.85}
+.bo{background:none;border:1px solid var(--b2);color:var(--t2)}
+.bo:hover{border-color:var(--t1);color:var(--t1)}
+.bd{background:rgba(255,77,109,.12);border:1px solid rgba(255,77,109,.3);color:var(--acc3)}
+.bd:hover{background:rgba(255,77,109,.22)}
+.bs{padding:6px 12px;font-size:12px}
+.row{display:flex;gap:10px;align-items:center}
+.rb{display:flex;justify-content:space-between;align-items:center}
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.fg label{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+.sb{background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r2);padding:14px}
+.sb .sl{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.sb .sv{font-family:'Space Mono',monospace;font-size:20px;font-weight:700}
+.li{background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r2);padding:12px 14px;margin-bottom:8px}
+.tag{display:inline-flex;align-items:center;font-size:10px;padding:3px 8px;border-radius:4px;font-weight:500}
+.tg{background:rgba(34,197,94,.12);color:var(--acc5);border:1px solid rgba(34,197,94,.25)}
+.tr{background:rgba(255,77,109,.12);color:var(--acc3);border:1px solid rgba(255,77,109,.25)}
+.tb{background:rgba(0,229,255,.1);color:var(--acc2);border:1px solid rgba(0,229,255,.2)}
+.ty{background:rgba(232,255,71,.1);color:var(--acc);border:1px solid rgba(232,255,71,.2)}
+.tp{background:rgba(168,85,247,.12);color:var(--acc4);border:1px solid rgba(168,85,247,.25)}
+.mono{font-family:'Space Mono',monospace}
+.muted{color:var(--t2)}
+.empty{text-align:center;padding:40px;color:var(--t3);font-size:13px}
+progress{width:100%;height:5px;border-radius:3px;appearance:none;background:var(--bg4)}
+progress::-webkit-progress-bar{background:var(--bg4);border-radius:3px}
+progress::-webkit-progress-value{background:var(--acc);border-radius:3px}
+.divider{border:none;border-top:1px solid var(--b1);margin:14px 0}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pill{background:var(--bg3);border:1px solid var(--b2);color:var(--t2);font-size:11px;padding:4px 12px;border-radius:20px;cursor:pointer;transition:.15s}
+.pill.on{background:var(--acc);color:#000;border-color:var(--acc)}
+.pill:hover:not(.on){border-color:var(--t1);color:var(--t1)}
+
+/* ── OVERVIEW ── */
+.ov-hero{background:linear-gradient(135deg,var(--bg2) 0%,var(--bg3) 100%);border:1px solid var(--b2);border-radius:var(--r3);padding:24px;margin-bottom:16px;position:relative;overflow:hidden}
+.ov-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(232,255,71,.06) 0%,transparent 70%)}
+.ov-hero h1{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;letter-spacing:-2px;margin-bottom:4px}
+.ov-hero .sub{color:var(--t2);font-size:13px}
+
+/* ── BUDGET ── */
+.cur-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.cur-tab{background:var(--bg3);border:1px solid var(--b2);color:var(--t2);padding:6px 14px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600;transition:.15s}
+.cur-tab.on{background:var(--acc);color:#000;border-color:var(--acc)}
+.spend-bar{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden;margin:5px 0 12px}
+.spend-fill{height:100%;border-radius:3px;transition:width .35s}
+
+/* ── TASKS / TODOS ── */
+.task-item{background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r2);padding:12px 14px;margin-bottom:8px;transition:.15s}
+.task-item:hover{border-color:var(--b3)}
+.task-item.done-item{opacity:.45}
+.task-chk{width:18px;height:18px;border-radius:4px;border:1px solid var(--b2);background:var(--bg4);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;transition:.15s}
+.task-chk.on{background:var(--acc5);border-color:var(--acc5);color:#000}
+.task-timer-btn{font-family:'Space Mono',monospace;font-size:11px;background:var(--bg4);border:1px solid var(--b2);color:var(--t2);padding:3px 8px;border-radius:4px;cursor:pointer;min-width:72px;text-align:center}
+.task-timer-btn.running{color:var(--acc);border-color:var(--acc);background:rgba(232,255,71,.08)}
+.pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:1px}
+.ph{background:var(--acc3)}.pm{background:var(--acc)}.pl{background:var(--acc5)}
+
+/* ── GOALS ── */
+.goal-card{background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r3);overflow:hidden;position:relative;transition:.2s}
+.goal-card:hover{border-color:var(--b3);transform:translateY(-1px)}
+.goal-img{width:100%;height:160px;object-fit:cover;display:block;background:var(--bg4)}
+.goal-img-placeholder{width:100%;height:160px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:32px}
+.goal-body{padding:14px}
+.goal-title{font-size:15px;font-weight:600;margin-bottom:6px}
+.goal-price{font-family:'Space Mono',monospace;font-size:20px;color:var(--acc);margin-bottom:10px}
+.goal-bar-wrap{background:var(--bg4);border-radius:3px;height:6px;overflow:hidden;margin-bottom:8px}
+.goal-bar-fill{height:100%;border-radius:3px;background:var(--acc);transition:width .4s}
+.goal-pct{font-size:12px;color:var(--t2);margin-bottom:4px}
+.goal-actions{display:flex;gap:8px;margin-top:10px}
+
+/* ── TIMER ── */
+.big-timer{font-family:'Space Mono',monospace;font-size:64px;font-weight:700;text-align:center;letter-spacing:-4px;color:var(--acc);padding:24px 0}
+.timer-proj-tag{text-align:center;font-size:13px;color:var(--t2);margin-bottom:24px;min-height:18px}
+
+/* ── HABITS ── */
+.hab-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--b1)}
+.hab-cells{display:flex;gap:5px}
+.hab-cell{width:26px;height:26px;border-radius:5px;border:1px solid var(--b1);background:var(--bg4);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--t3);transition:.15s}
+.hab-cell.on{background:var(--acc);border-color:var(--acc);color:#000;font-size:11px}
+
+/* ── PROJECTS ── */
+.prj-card{background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r2);padding:14px;margin-bottom:10px}
+.prj-status{font-size:10px;padding:3px 8px;border-radius:12px;font-weight:600;border:1px solid}
+.s-active{color:var(--acc5);background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3)}
+.s-paused{color:var(--acc);background:rgba(232,255,71,.1);border-color:rgba(232,255,71,.25)}
+.s-done{color:var(--acc2);background:rgba(0,229,255,.1);border-color:rgba(0,229,255,.2)}
+.s-idea{color:var(--acc4);background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.25)}
+
+/* ── JOURNAL ── */
+.jnl-entry{background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r2);padding:14px;margin-bottom:10px}
+.jnl-body{font-size:13px;color:var(--t2);line-height:1.6;margin-top:8px;max-height:72px;overflow:hidden}
+
+/* ── NOTIF PANEL ── */
+#notif-panel{position:fixed;top:48px;right:60px;width:300px;background:var(--bg2);border:1px solid var(--b2);border-radius:var(--r2);padding:14px;z-index:500;display:none;max-height:380px;overflow-y:auto}
+.ni{padding:10px;border-radius:var(--r);margin-bottom:8px;font-size:12px}
+.ni.danger{background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.25)}
+.ni.warn{background:rgba(232,255,71,.07);border:1px solid rgba(232,255,71,.2)}
+
+/* ── UPLOAD ── */
+.drop-zone{border:2px dashed var(--b2);border-radius:var(--r2);padding:36px;text-align:center;cursor:pointer;transition:.15s}
+.drop-zone:hover{border-color:var(--acc2);background:rgba(0,229,255,.04)}
+
+/* ── SCROLLABLE MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:800;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--bg2);border:1px solid var(--b2);border-radius:var(--r3);padding:24px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto}
+
+@media(max-width:768px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  #ai-panel{display:none}
+  .big-timer{font-size:48px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="l-logo">595</div>
+  <div class="l-sub">command center</div>
+  <div class="l-box">
+    <input id="lu" type="text" placeholder="username" autocomplete="off"/>
+    <input id="lp" type="password" placeholder="password"/>
+    <button class="l-btn" onclick="login()">ENTER</button>
+    <div class="l-err" id="lerr"></div>
+  </div>
+</div>
+
+<!-- NOTIF PANEL -->
+<div id="notif-panel"><div id="nlist"></div></div>
+
+<!-- APP -->
+<div id="app" style="display:none;height:100vh;flex-direction:column">
+  <div class="bar">
+    <span class="bar-brand">595</span>
+    <div class="bar-nav">
+      <button class="nav-btn on" onclick="pg('overview')">Overview</button>
+      <button class="nav-btn" onclick="pg('budget')">Budget</button>
+      <button class="nav-btn" onclick="pg('tasks')">Tasks</button>
+      <button class="nav-btn" onclick="pg('goals')">Goals</button>
+      <button class="nav-btn" onclick="pg('timer')">Timer</button>
+      <button class="nav-btn" onclick="pg('habits')">Habits</button>
+      <button class="nav-btn" onclick="pg('projects')">Projects</button>
+      <button class="nav-btn" onclick="pg('journal')">Journal</button>
+    </div>
+    <div class="bar-right">
+      <span class="bar-clock" id="bclock">--:--</span>
+      <div class="notif-dot" id="ndot" onclick="toggleNotif()">!</div>
+      <button class="bo btn bs" onclick="toggleAI()" style="font-size:11px">AI ✦</button>
+      <button class="bar-logout" onclick="logout()">out</button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <!-- PAGES -->
+    <div style="flex:1;overflow:hidden;display:flex;flex-direction:column">
+
+    <!-- OVERVIEW -->
+    <div class="page on" id="page-overview">
+      <div class="ov-hero">
+        <div class="sub" id="ov-date">—</div>
+        <h1 id="ov-greet">Good morning, Omar</h1>
+      </div>
+      <div class="g4" id="ov-stats" style="margin-bottom:12px"></div>
+      <div class="g2">
+        <div class="card"><div class="ct">Urgent Tasks</div><div id="ov-tasks"></div></div>
+        <div class="card"><div class="ct">Goals Progress</div><div id="ov-goals"></div></div>
+      </div>
+      <div class="g2" style="margin-top:12px">
+        <div class="card"><div class="ct">Budget Snapshot</div><div id="ov-budget"></div></div>
+        <div class="card"><div class="ct">Active Timer</div><div id="ov-timer-mini"></div></div>
+      </div>
+    </div>
+
+    <!-- BUDGET -->
+    <div class="page" id="page-budget">
+      <h2 class="pt">Budget</h2>
+      <div class="cur-tabs">
+        <div class="cur-tab on" onclick="setCur('AED',this)">🇦🇪 AED</div>
+        <div class="cur-tab" onclick="setCur('AZN',this)">🇦🇿 AZN</div>
+        <div class="cur-tab" onclick="setCur('USD',this)">🇺🇸 USD</div>
+        <div class="cur-tab" onclick="setCur('EUR',this)">🇪🇺 EUR</div>
+      </div>
+      <div class="g4" id="b-stats" style="margin-bottom:14px"></div>
+      <div class="g2">
+        <div>
+          <div class="card">
+            <div class="ct">Add Transaction</div>
+            <div class="fg"><label>Description</label><input id="bd" placeholder="e.g. Deliveroo order"/></div>
+            <div class="g2">
+              <div class="fg"><label>Amount (<span id="b-cur-lbl">AED</span>)</label><input id="ba" type="number" placeholder="0"/></div>
+              <div class="fg"><label>Type</label><select id="bt"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+            </div>
+            <div class="g2">
+              <div class="fg"><label>Category</label><select id="bc">
+                <option>🍔 Food</option><option>🚗 Transport</option><option>🛍 Shopping</option>
+                <option>💊 Health</option><option>🎮 Entertainment</option><option>🏠 Housing</option>
+                <option>📚 Education</option><option>💼 Business</option><option>💰 Savings</option>
+                <option>⚡ Utilities</option><option>🏋 Fitness</option><option>🔧 Other</option>
+              </select></div>
+              <div class="fg"><label>Date</label><input id="bdate" type="date"/></div>
+            </div>
+            <div class="fg"><label>Notes</label><input id="bnotes" placeholder="Optional note..."/></div>
+            <button class="btn ba" style="width:100%" onclick="addTx()">Add Transaction</button>
+            <div class="divider"></div>
+            <div class="ct">Monthly Budget Goals</div>
+            <div class="g2">
+              <div class="fg"><label>Total Budget (<span class="b-cur-lbl2">AED</span>)</label><input id="bg-total" type="number" placeholder="e.g. 5000"/></div>
+              <div class="fg"><label>Savings Goal (<span class="b-cur-lbl2">AED</span>)</label><input id="bg-save" type="number" placeholder="e.g. 1000"/></div>
+            </div>
+            <button class="btn bo" style="width:100%" onclick="saveBGoals()">Save Goals</button>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="ct">Spending by Category</div>
+            <div id="b-cats"></div>
+          </div>
+          <div class="card" style="margin-top:12px">
+            <div class="ct">Transactions <span class="muted" style="font-size:10px;margin-left:4px">recent 50</span></div>
+            <input id="b-srch" placeholder="Search..." oninput="renderTx()" style="margin-bottom:10px"/>
+            <div id="b-txlist"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS -->
+    <div class="page" id="page-tasks">
+      <h2 class="pt">Tasks</h2>
+      <div class="g2">
+        <div class="card">
+          <div class="ct">New Task</div>
+          <div class="fg"><label>Task</label><input id="td" placeholder="What needs to be done?"/></div>
+          <div class="g2">
+            <div class="fg"><label>Priority</label><select id="tp"><option value="high">🔴 High</option><option value="med" selected>🟡 Medium</option><option value="low">🟢 Low</option></select></div>
+            <div class="fg"><label>Category</label><select id="tcat"><option>Work</option><option>Study</option><option>Personal</option><option>Business</option><option>ToB</option><option>Other</option></select></div>
+          </div>
+          <div class="g2">
+            <div class="fg"><label>Deadline</label><input id="tdl" type="datetime-local"/></div>
+            <div class="fg"><label>Est. Time</label><input id="test" placeholder="e.g. 2h 30min"/></div>
+          </div>
+          <div class="fg"><label>Notes</label><textarea id="tnotes" placeholder="Details..."></textarea></div>
+          <button class="btn ba" style="width:100%" onclick="addTask()">Add Task</button>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="pill-row">
+              <div class="pill on" id="tf-all" onclick="setTF('all')">All</div>
+              <div class="pill" id="tf-active" onclick="setTF('active')">Active</div>
+              <div class="pill" id="tf-high" onclick="setTF('high')">🔴 High</div>
+              <div class="pill" id="tf-overdue" onclick="setTF('overdue')">⚠ Overdue</div>
+              <div class="pill" id="tf-done" onclick="setTF('done')">Done</div>
+            </div>
+            <div id="task-counters"></div>
+          </div>
+          <div id="tasks-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GOALS -->
+    <div class="page" id="page-goals">
+      <h2 class="pt">Goals</h2>
+      <div class="g2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="ct">New Goal</div>
+          <div class="fg"><label>Goal Title</label><input id="gl-title" placeholder="e.g. Kawasaki H2 upgrade"/></div>
+          <div class="fg"><label>Target Price / Amount (AED)</label><input id="gl-price" type="number" placeholder="e.g. 85000"/></div>
+          <div class="fg"><label>Current Saved (AED)</label><input id="gl-saved" type="number" placeholder="0"/></div>
+          <div class="fg"><label>Monthly Contribution (AED)</label><input id="gl-monthly" type="number" placeholder="e.g. 2000"/></div>
+          <div class="fg"><label>Target Date</label><input id="gl-date" type="date"/></div>
+          <div class="fg"><label>Description / Why this goal?</label><textarea id="gl-desc" placeholder="Why do you want this? What's the plan?"></textarea></div>
+          <div class="fg"><label>Goal Image (URL or upload)</label>
+            <input id="gl-img" placeholder="Paste image URL (e.g. from Google Images)"/>
+            <div style="margin-top:6px;display:flex;gap:8px;align-items:center">
+              <button class="btn bo bs" onclick="document.getElementById('gl-img-file').click()">Upload Image</button>
+              <span class="muted" style="font-size:11px">or paste URL above</span>
+            </div>
+            <input type="file" id="gl-img-file" accept="image/*" style="display:none" onchange="handleGoalImg(this)"/>
+          </div>
+          <button class="btn ba" style="width:100%;margin-top:4px" onclick="addGoal()">Create Goal</button>
+        </div>
+        <div class="card">
+          <div class="ct">Total Goal Progress</div>
+          <div id="goals-summary"></div>
+          <div class="divider"></div>
+          <div class="ct">Quick Actions</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn bo" style="width:100%;justify-content:flex-start" onclick="aiAsk('Analyze my goals and tell me the fastest way to reach them based on my current budget')">✦ AI: How to reach my goals faster?</button>
+            <button class="btn bo" style="width:100%;justify-content:flex-start" onclick="aiAsk('Based on my income and expenses, how much can I realistically save per month toward my goals?')">✦ AI: What can I save monthly?</button>
+            <button class="btn bo" style="width:100%;justify-content:flex-start" onclick="aiAsk('Give me a realistic savings plan to reach all my goals')">✦ AI: Build me a savings plan</button>
+          </div>
+        </div>
+      </div>
+      <div class="g3" id="goals-list"></div>
+    </div>
+
+    <!-- TIMER -->
+    <div class="page" id="page-timer">
+      <h2 class="pt">Timer</h2>
+      <div class="g2">
+        <div class="card" style="text-align:center">
+          <div class="big-timer" id="tmr-display">00:00:00</div>
+          <div class="timer-proj-tag" id="tmr-proj-lbl">No active session</div>
+          <div class="row" style="justify-content:center;gap:10px;margin-bottom:20px">
+            <button class="btn ba" id="tmr-start" onclick="timerStart()">▶ Start</button>
+            <button class="btn bo" id="tmr-pause" onclick="timerPause()" disabled>⏸ Pause</button>
+            <button class="btn bd" id="tmr-stop" onclick="timerStop()" disabled>⏹ Stop & Save</button>
+          </div>
+          <div class="fg" style="text-align:left"><label>Project / Task Label</label><input id="tmr-label" placeholder="What are you working on?"/></div>
+          <div class="fg" style="text-align:left"><label>Session Notes</label><textarea id="tmr-notes" rows="2" placeholder="Notes..."></textarea></div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="ct">Project Totals</div>
+            <div id="tmr-totals"></div>
+          </div>
+          <div class="card" style="margin-top:12px">
+            <div class="ct">Session Log</div>
+            <div id="tmr-log"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HABITS -->
+    <div class="page" id="page-habits">
+      <h2 class="pt">Habits</h2>
+      <div class="g2">
+        <div class="card">
+          <div class="ct">Add Habit</div>
+          <div class="fg"><label>Habit</label><input id="hb-name" placeholder="e.g. 1h deep work"/></div>
+          <div class="g2">
+            <div class="fg"><label>Icon</label><input id="hb-icon" placeholder="💪" maxlength="2"/></div>
+            <div class="fg"><label>Days/week target</label><input id="hb-target" type="number" value="7" min="1" max="7"/></div>
+          </div>
+          <button class="btn ba" style="width:100%" onclick="addHabit()">Add Habit</button>
+        </div>
+        <div class="card">
+          <div class="ct">Streaks</div>
+          <div id="hab-streaks"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="ct" style="margin-bottom:10px">This Week
+          <span id="hab-week-days" class="muted" style="font-size:10px;margin-left:8px;text-transform:none;letter-spacing:0"></span>
+        </div>
+        <div id="hab-week-head" class="row" style="justify-content:flex-end;gap:5px;padding-right:50px;margin-bottom:8px;padding-left:220px"></div>
+        <div id="hab-list"></div>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="page" id="page-projects">
+      <h2 class="pt">Projects</h2>
+      <div class="g2">
+        <div class="card">
+          <div class="ct">New Project</div>
+          <div class="fg"><label>Name</label><input id="pj-name" placeholder="e.g. ToB Website Redesign"/></div>
+          <div class="fg"><label>Description</label><textarea id="pj-desc" placeholder="What is this project?"></textarea></div>
+          <div class="g2">
+            <div class="fg"><label>Status</label><select id="pj-status"><option>Active</option><option>Paused</option><option>Done</option><option>Idea</option></select></div>
+            <div class="fg"><label>Deadline</label><input id="pj-dl" type="date"/></div>
+          </div>
+          <div class="fg"><label>Link files + timer sessions to this project</label><input id="pj-tags" placeholder="Tags: e.g. csit128, tob, personal"/></div>
+          <button class="btn ba" style="width:100%" onclick="addProject()">Add Project</button>
+        </div>
+        <div class="card">
+          <div class="ct">Upload Files</div>
+          <div class="drop-zone" onclick="document.getElementById('f-upload').click()">
+            <div style="font-size:28px;margin-bottom:8px">📤</div>
+            <div class="muted" style="font-size:13px">Click to upload</div>
+            <div style="font-size:11px;color:var(--t3);margin-top:4px">Max 4MB per file · stored in browser</div>
+          </div>
+          <input type="file" id="f-upload" style="display:none" multiple onchange="uploadFiles(this.files)"/>
+          <div class="fg" style="margin-top:12px"><label>Attach to Project</label>
+            <select id="f-proj-sel"><option value="">— None —</option></select>
+          </div>
+          <div id="files-list" style="margin-top:10px"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="ct">All Projects</div>
+        <div id="pj-list"></div>
+      </div>
+    </div>
+
+    <!-- JOURNAL -->
+    <div class="page" id="page-journal">
+      <h2 class="pt">Journal</h2>
+      <div class="g2">
+        <div class="card">
+          <div class="ct">New Entry</div>
+          <div class="g2">
+            <div class="fg"><label>Date</label><input id="jl-date" type="date"/></div>
+            <div class="fg"><label>Tag</label><select id="jl-tag"><option>General</option><option>Work</option><option>Business</option><option>Study</option><option>Personal</option><option>Win</option><option>Problem</option></select></div>
+          </div>
+          <div class="fg"><label>Title</label><input id="jl-title" placeholder="Entry title..."/></div>
+          <div class="fg"><label>Entry</label><textarea id="jl-body" rows="8" placeholder="Write anything — wins, problems, thoughts, plans..."></textarea></div>
+          <button class="btn ba" style="width:100%" onclick="saveJournal()">Save Entry</button>
+        </div>
+        <div class="card">
+          <div class="ct">Entries</div>
+          <input id="jl-srch" placeholder="Search..." oninput="renderJournal()" style="margin-bottom:10px"/>
+          <div id="jl-list"></div>
+        </div>
+      </div>
+    </div>
+
+    </div><!-- end pages -->
+
+    <!-- AI PANEL -->
+    <div id="ai-panel">
+      <div class="ai-head">
+        <span>AI Assistant</span>
+        <button class="bo btn bs" onclick="toggleAI()" style="font-size:11px">✕</button>
+      </div>
+      <div class="ai-msgs" id="ai-msgs">
+        <div class="ai-bubble bot">Hey Omar 👋 I'm your AI assistant. I know your tasks, budget, goals, and projects. Ask me anything — "what should I focus on today?", "how do I reach my car goal faster?", "analyze my spending", anything.</div>
+        <div style="padding:4px">
+          <div class="ai-pill" onclick="aiAsk('What should I focus on today?')">What to focus on today?</div>
+          <div class="ai-pill" onclick="aiAsk('Analyze my spending and tell me where I can cut costs')">Analyze my spending</div>
+          <div class="ai-pill" onclick="aiAsk('How do I reach my goals faster given my current budget?')">Reach goals faster</div>
+          <div class="ai-pill" onclick="aiAsk('What tasks are overdue or urgent?')">Overdue tasks?</div>
+          <div class="ai-pill" onclick="aiAsk('Give me a weekly plan based on my tasks and goals')">Build a weekly plan</div>
+        </div>
+      </div>
+      <div class="ai-input-row">
+        <input id="ai-in" placeholder="Ask anything..." onkeydown="if(event.key==='Enter')aiSend()"/>
+        <button class="ai-send" onclick="aiSend()">↑</button>
+      </div>
+    </div>
+  </div><!-- end shell -->
+</div><!-- end app -->
+
+<script>
+// ═══════════════════ STORAGE ═══════════════════
+const K='595v2_';
+const S=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
+const L=(k,d)=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}};
+
+// ═══════════════════ STATE ═══════════════════
+let D={
+  cur:'AED',
+  txs: L('txs',[]),
+  bgoals: L('bgoals',{total:0,save:0}),
+  tasks: L('tasks',[]),
+  taskFilter:'all',
+  goals: L('goals',[]),
+  goalImgs: L('goalImgs',{}),
+  timerState: L('timerState',{running:false,elapsed:0,project:'',startedAt:null}),
+  timerLog: L('timerLog',[]),
+  habits: L('habits',[]),
+  habitLog: L('habitLog',{}),
+  projects: L('projects',[]),
+  files: L('files',[]),
+  journal: L('journal',[]),
+  taskTimers: L('taskTimers',{}), // taskId -> elapsed seconds
+  taskTimerRunning: null, // taskId currently running
+  taskTimerInterval: null,
+  aiHistory: [],
+};
+
+// Exchange rates (1 AED base)
+const RATES={AED:1, AZN:0.4625, USD:0.2722, EUR:0.25};
+const toAED=(amt,cur)=>amt/RATES[cur];
+const fromAED=(amt,cur)=>amt*RATES[cur];
+const fc=(aedAmt,cur)=>{cur=cur||D.cur;return cur+' '+(fromAED(aedAmt,cur)).toFixed(2)};
+
+// ═══════════════════ LOGIN ═══════════════════
+function login(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value.trim();
+  if(u==='595'&&p==='595'){
+    S('li',true);
+    document.getElementById('login').style.display='none';
+    document.getElementById('app').style.display='flex';
+    init();
+  } else {
+    document.getElementById('lerr').textContent='Wrong. Try again.';
+    setTimeout(()=>document.getElementById('lerr').textContent='',2000);
+  }
+}
+function logout(){S('li',false);location.reload();}
+document.getElementById('lu').addEventListener('keydown',e=>e.key==='Enter'&&document.getElementById('lp').focus());
+document.getElementById('lp').addEventListener('keydown',e=>e.key==='Enter'&&login());
+if(L('li',false)||new URLSearchParams(location.search).get('view')==='595'){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='flex';
+  setTimeout(init,0);
+}
+
+// ═══════════════════ NAV ═══════════════════
+function pg(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  document.querySelectorAll('.nav-btn').forEach(b=>{if(b.textContent.toLowerCase().includes(id.slice(0,4)))b.classList.add('on')});
+  if(id==='overview'){document.querySelectorAll('.nav-btn')[0].classList.add('on');renderOverview();}
+  if(id==='budget'){renderBStats();renderTx();renderBCats();}
+  if(id==='tasks'){renderTasks();}
+  if(id==='goals'){renderGoals();}
+  if(id==='timer'){renderTimerLog();}
+  if(id==='habits'){renderHabits();}
+  if(id==='projects'){renderProjects();}
+  if(id==='journal'){renderJournal();}
+  history.replaceState(null,'','#'+id);
+}
+
+// ═══════════════════ CLOCK ═══════════════════
+function tickClock(){
+  const n=new Date();
+  const h=String(n.getHours()).padStart(2,'0'),m=String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('bclock').textContent=h+':'+m;
+  const hr=n.getHours();
+  const g=hr<12?'morning':hr<17?'afternoon':hr<21?'evening':'night';
+  const gel=document.getElementById('ov-greet');
+  if(gel)gel.textContent=`Good ${g}, Omar`;
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const od=document.getElementById('ov-date');
+  if(od)od.textContent=days[n.getDay()]+', '+n.getDate()+' '+months[n.getMonth()]+' '+n.getFullYear();
+}
+setInterval(tickClock,10000); tickClock();
+
+// ═══════════════════ NOTIFICATIONS ═══════════════════
+function buildNotifs(){
+  const now=new Date(),notifs=[];
+  D.tasks.filter(t=>!t.done&&t.deadline).forEach(t=>{
+    const dl=new Date(t.deadline),diff=(dl-now)/36e5;
+    if(diff<0)notifs.push({type:'danger',title:'OVERDUE: '+t.title,sub:dl.toLocaleString()});
+    else if(diff<24)notifs.push({type:'warn',title:'Due soon: '+t.title,sub:'In '+Math.round(diff)+'h'});
+  });
+  D.projects.filter(p=>p.status!=='Done'&&p.deadline).forEach(p=>{
+    const dl=new Date(p.deadline),diff=(dl-now)/864e5;
+    if(diff<0)notifs.push({type:'danger',title:'Project overdue: '+p.name,sub:p.deadline});
+    else if(diff<3)notifs.push({type:'warn',title:'Project deadline: '+p.name,sub:'In '+Math.round(diff)+'d'});
+  });
+  const dot=document.getElementById('ndot');
+  dot.style.display=notifs.length?'flex':'none';
+  dot.textContent=notifs.length;
+  document.getElementById('nlist').innerHTML=notifs.length
+    ?notifs.map(n=>`<div class="ni ${n.type}"><div style="font-weight:600;margin-bottom:2px">${n.title}</div><div class="muted" style="font-size:11px">${n.sub}</div></div>`).join('')
+    :'<div class="muted" style="text-align:center;padding:16px;font-size:12px">No alerts 🎉</div>';
+}
+function toggleNotif(){
+  const p=document.getElementById('notif-panel');
+  p.style.display=p.style.display==='block'?'none':'block';
+  buildNotifs();
+}
+setInterval(buildNotifs,60000);
+
+// ═══════════════════ AI PANEL ═══════════════════
+let aiOpen=true;
+function toggleAI(){
+  aiOpen=!aiOpen;
+  document.getElementById('ai-panel').classList.toggle('closed',!aiOpen);
+}
+
+function getContext(){
+  const now=new Date();
+  const activeTasks=D.tasks.filter(t=>!t.done).slice(0,10);
+  const overdue=D.tasks.filter(t=>!t.done&&t.deadline&&new Date(t.deadline)<now);
+  const income=D.txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amt,0);
+  const expenses=D.txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amt,0);
+  const goals=D.goals.map(g=>`${g.title}: AED ${g.price} target, AED ${g.saved} saved`);
+  const projects=D.projects.filter(p=>p.status==='Active').map(p=>p.name);
+  const habits=D.habits.map(h=>h.name);
+  const today=now.toISOString().split('T')[0];
+  const water=null; // removed
+  const cats={};
+  D.txs.filter(t=>t.type==='expense').forEach(t=>{cats[t.cat]=(cats[t.cat]||0)+t.amt;});
+  const topCats=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([c,a])=>`${c}: AED ${a.toFixed(0)}`);
+  return `
+You are Omar's personal AI assistant. He runs a catering business called "Taste of Baku" in Dubai.
+Today: ${now.toDateString()}
+Currency: ${D.cur}
+
+ACTIVE TASKS (${activeTasks.length}):
+${activeTasks.map(t=>`- [${t.priority.toUpperCase()}] ${t.title}${t.deadline?' (due '+new Date(t.deadline).toLocaleDateString()+')':''}`).join('\n')||'None'}
+
+OVERDUE TASKS: ${overdue.map(t=>t.title).join(', ')||'None'}
+
+FINANCES:
+- Total income: AED ${income.toFixed(0)}
+- Total expenses: AED ${expenses.toFixed(0)}
+- Balance: AED ${(income-expenses).toFixed(0)}
+- Monthly budget goal: AED ${(D.bgoals.total||0).toFixed(0)}
+- Savings goal: AED ${(D.bgoals.save||0).toFixed(0)}
+- Top spending: ${topCats.join(', ')||'No data'}
+
+GOALS:
+${goals.join('\n')||'None set'}
+
+ACTIVE PROJECTS: ${projects.join(', ')||'None'}
+HABITS TRACKING: ${habits.join(', ')||'None'}
+
+Be concise, direct, and practical. Use bullet points when helpful. Reference Omar's actual data. If he asks about goals, use the prices and saved amounts. If he asks about finances, reference his actual numbers. Call him Omar.`;
+}
+
+async function aiSend(){
+  const inp=document.getElementById('ai-in');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  inp.value='';
+  aiAppend('user',msg);
+  D.aiHistory.push({role:'user',content:msg});
+  const thinking=document.createElement('div');
+  thinking.className='ai-thinking';
+  thinking.textContent='thinking...';
+  document.getElementById('ai-msgs').appendChild(thinking);
+  scrollAI();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:getContext(),
+        messages:D.aiHistory.slice(-10)
+      })
+    });
+    const data=await res.json();
+    thinking.remove();
+    const reply=data.content?.[0]?.text||'Sorry, something went wrong.';
+    D.aiHistory.push({role:'assistant',content:reply});
+    aiAppend('bot',reply);
+  }catch(e){
+    thinking.remove();
+    aiAppend('bot','Connection error. Make sure you\'re using the Claude.ai interface.');
+  }
+}
+function aiAsk(q){
+  // Open panel if closed
+  if(!aiOpen)toggleAI();
+  document.getElementById('ai-in').value=q;
+  aiSend();
+  // Switch to show AI panel is active visually
+}
+function aiAppend(role,text){
+  const el=document.createElement('div');
+  el.className='ai-bubble '+role;
+  el.innerHTML=text.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>').replace(/^- /gm,'• ');
+  document.getElementById('ai-msgs').appendChild(el);
+  scrollAI();
+}
+function scrollAI(){const m=document.getElementById('ai-msgs');m.scrollTop=m.scrollHeight;}
+document.getElementById('ai-in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSend();}});
+
+// ═══════════════════ BUDGET ═══════════════════
+function setCur(c,el){
+  D.cur=c;
+  document.querySelectorAll('.cur-tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('b-cur-lbl').textContent=c;
+  document.querySelectorAll('.b-cur-lbl2').forEach(e=>e.textContent=c);
+  renderBStats();renderTx();renderBCats();
+}
+function addTx(){
+  const desc=document.getElementById('bd').value.trim();
+  const amt=parseFloat(document.getElementById('ba').value);
+  if(!desc||isNaN(amt)||amt<=0){alert('Fill description and amount');return;}
+  const aed=toAED(amt,D.cur);
+  D.txs.push({id:Date.now(),desc,amt:aed,cat:document.getElementById('bc').value,type:document.getElementById('bt').value,date:document.getElementById('bdate').value||new Date().toISOString().split('T')[0],notes:document.getElementById('bnotes').value});
+  S('txs',D.txs);
+  document.getElementById('bd').value='';document.getElementById('ba').value='';document.getElementById('bnotes').value='';
+  renderBStats();renderTx();renderBCats();renderOverview();
+}
+function delTx(id){D.txs=D.txs.filter(t=>t.id!==id);S('txs',D.txs);renderBStats();renderTx();renderBCats();}
+function saveBGoals(){
+  const total=parseFloat(document.getElementById('bg-total').value)||0;
+  const save=parseFloat(document.getElementById('bg-save').value)||0;
+  D.bgoals={total:toAED(total,D.cur),save:toAED(save,D.cur)};
+  S('bgoals',D.bgoals);renderBStats();alert('Saved!');
+}
+function renderBStats(){
+  const cur=D.cur;
+  const inc=D.txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amt,0);
+  const exp=D.txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amt,0);
+  const bal=inc-exp;
+  const left=D.bgoals.total?Math.max(0,D.bgoals.total-exp):null;
+  const el=document.getElementById('b-stats');
+  if(!el)return;
+  el.innerHTML=`
+    <div class="sb"><div class="sl">Income</div><div class="sv" style="color:var(--acc5)">${fc(inc,cur)}</div></div>
+    <div class="sb"><div class="sl">Spent</div><div class="sv" style="color:var(--acc3)">${fc(exp,cur)}</div></div>
+    <div class="sb"><div class="sl">Balance</div><div class="sv" style="color:${bal>=0?'var(--acc5)':'var(--acc3)'}">${fc(bal,cur)}</div></div>
+    <div class="sb"><div class="sl">Budget Left</div><div class="sv">${left!==null?fc(left,cur):'—'}</div></div>`;
+}
+function renderTx(){
+  const el=document.getElementById('b-txlist');if(!el)return;
+  const q=(document.getElementById('b-srch')||{}).value||'';
+  let txs=[...D.txs].sort((a,b)=>b.id-a.id);
+  if(q)txs=txs.filter(t=>t.desc.toLowerCase().includes(q.toLowerCase())||t.cat.toLowerCase().includes(q.toLowerCase()));
+  if(!txs.length){el.innerHTML='<div class="empty">No transactions yet</div>';return;}
+  el.innerHTML=txs.slice(0,50).map(t=>`
+    <div class="li" style="display:flex;align-items:center;gap:10px">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.cat} ${t.desc}</div>
+        <div class="muted" style="font-size:11px">${t.date}${t.notes?' · '+t.notes:''}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="mono" style="font-size:13px;color:${t.type==='income'?'var(--acc5)':'var(--acc3)'}">${t.type==='income'?'+':'−'}${fc(t.amt,D.cur)}</div>
+        <button class="btn bd bs" style="margin-top:3px;padding:1px 7px;font-size:10px" onclick="delTx(${t.id})">del</button>
+      </div>
+    </div>`).join('');
+}
+function renderBCats(){
+  const el=document.getElementById('b-cats');if(!el)return;
+  const cur=D.cur;
+  const exp=D.txs.filter(t=>t.type==='expense');
+  const total=exp.reduce((s,t)=>s+t.amt,0);
+  const cats={};exp.forEach(t=>{cats[t.cat]=(cats[t.cat]||0)+t.amt;});
+  const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const cols=['var(--acc)','var(--acc2)','var(--acc3)','var(--acc4)','var(--acc5)','#f97316','#ec4899','#14b8a6'];
+  if(!sorted.length){el.innerHTML='<div class="empty">No expenses yet</div>';return;}
+  el.innerHTML=sorted.map(([cat,amt],i)=>`
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+        <span style="font-size:12px">${cat}</span>
+        <span class="mono" style="font-size:12px">${fc(amt,cur)} <span class="muted">${total?(amt/total*100).toFixed(1):'0'}%</span></span>
+      </div>
+      <div class="spend-bar"><div class="spend-fill" style="width:${total?(amt/total*100).toFixed(1):0}%;background:${cols[i%cols.length]}"></div></div>
+    </div>`).join('');
+}
+
+// ═══════════════════ TASKS ═══════════════════
+function addTask(){
+  const title=document.getElementById('td').value.trim();
+  if(!title){alert('Enter task title');return;}
+  D.tasks.push({id:Date.now(),title,priority:document.getElementById('tp').value,cat:document.getElementById('tcat').value,deadline:document.getElementById('tdl').value,est:document.getElementById('test').value,notes:document.getElementById('tnotes').value,done:false,created:new Date().toISOString()});
+  S('tasks',D.tasks);
+  document.getElementById('td').value='';document.getElementById('tnotes').value='';document.getElementById('test').value='';
+  renderTasks();buildNotifs();renderOverview();
+}
+function toggleTask(id){
+  const t=D.tasks.find(t=>t.id===id);if(t){t.done=!t.done;t.doneAt=t.done?new Date().toISOString():null;}
+  S('tasks',D.tasks);renderTasks();renderOverview();
+}
+function delTask(id){
+  // Stop timer if running for this task
+  if(D.taskTimerRunning===id){stopTaskTimer(id);}
+  D.tasks=D.tasks.filter(t=>t.id!==id);
+  S('tasks',D.tasks);renderTasks();renderOverview();
+}
+function setTF(f){
+  D.taskFilter=f;
+  ['all','active','high','overdue','done'].forEach(k=>{
+    const el=document.getElementById('tf-'+k);
+    if(el)el.classList.toggle('on',k===f);
+  });
+  renderTasks();
+}
+// ── TASK TIMERS ──
+let taskTimerInterval=null;
+function startTaskTimer(taskId){
+  if(D.taskTimerRunning&&D.taskTimerRunning!==taskId){pauseTaskTimer(D.taskTimerRunning);}
+  D.taskTimerRunning=taskId;
+  if(!D.taskTimers[taskId])D.taskTimers[taskId]={elapsed:0,startedAt:null};
+  D.taskTimers[taskId].startedAt=Date.now();
+  S('taskTimers',D.taskTimers);
+  clearInterval(taskTimerInterval);
+  taskTimerInterval=setInterval(()=>updateTaskTimerUI(taskId),1000);
+  renderTasks();
+}
+function pauseTaskTimer(taskId){
+  if(!D.taskTimers[taskId])return;
+  D.taskTimers[taskId].elapsed=getTaskElapsed(taskId);
+  D.taskTimers[taskId].startedAt=null;
+  S('taskTimers',D.taskTimers);
+  if(D.taskTimerRunning===taskId){D.taskTimerRunning=null;clearInterval(taskTimerInterval);}
+  renderTasks();
+}
+function getTaskElapsed(taskId){
+  const ts=D.taskTimers[taskId];if(!ts)return 0;
+  if(ts.startedAt)return ts.elapsed+Math.floor((Date.now()-ts.startedAt)/1000);
+  return ts.elapsed||0;
+}
+function updateTaskTimerUI(taskId){
+  const btn=document.querySelector(`[data-task-timer="${taskId}"]`);
+  if(btn)btn.textContent='⏸ '+fmtSec(getTaskElapsed(taskId));
+}
+function fmtSec(s){
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+  if(h>0)return `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+function renderTasks(){
+  const now=new Date();
+  let tasks=[...D.tasks];
+  const f=D.taskFilter;
+  if(f==='active')tasks=tasks.filter(t=>!t.done);
+  else if(f==='done')tasks=tasks.filter(t=>t.done);
+  else if(f==='high')tasks=tasks.filter(t=>t.priority==='high'&&!t.done);
+  else if(f==='overdue')tasks=tasks.filter(t=>!t.done&&t.deadline&&new Date(t.deadline)<now);
+  tasks.sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;const po={high:0,med:1,low:2};return (po[a.priority]||1)-(po[b.priority]||1);});
+  const active=D.tasks.filter(t=>!t.done).length;
+  const done=D.tasks.filter(t=>t.done).length;
+  const overdue=D.tasks.filter(t=>!t.done&&t.deadline&&new Date(t.deadline)<now).length;
+  const ctr=document.getElementById('task-counters');
+  if(ctr)ctr.innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap">
+    <span class="tag tb">${active} active</span>
+    <span class="tag tg">${done} done</span>
+    ${overdue?`<span class="tag tr">${overdue} overdue</span>`:''}
+  </div>`;
+  const el=document.getElementById('tasks-list');if(!el)return;
+  if(!tasks.length){el.innerHTML='<div class="empty">Nothing here 🎉</div>';return;}
+  el.innerHTML=tasks.map(t=>{
+    const od=t.deadline&&!t.done&&new Date(t.deadline)<now;
+    const daysLeft=t.deadline?Math.round((new Date(t.deadline)-now)/864e5):null;
+    const elapsed=getTaskElapsed(t.id);
+    const isRunning=D.taskTimerRunning===t.id;
+    return `<div class="task-item ${t.done?'done-item':''}">
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div class="pdot p${t.priority}" style="margin-top:4px"></div>
+        <div class="task-chk ${t.done?'on':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:500;${t.done?'text-decoration:line-through;color:var(--t3)':''}">${t.title}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;align-items:center">
+            <span class="tag tb" style="font-size:10px">${t.cat}</span>
+            ${t.est?`<span class="tag tp" style="font-size:10px">est: ${t.est}</span>`:''}
+            ${t.deadline?`<span class="tag ${od?'tr':daysLeft<=1?'ty':'tg'}" style="font-size:10px">${od?'OVERDUE':daysLeft===0?'Today':daysLeft===1?'Tomorrow':'In '+daysLeft+'d'}</span>`:''}
+            ${t.notes?`<span class="muted" style="font-size:11px">${t.notes}</span>`:''}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0">
+          <button class="task-timer-btn ${isRunning?'running':''}" data-task-timer="${t.id}"
+            onclick="${isRunning?`pauseTaskTimer(${t.id})`:`startTaskTimer(${t.id})`}">
+            ${isRunning?'⏸ '+fmtSec(elapsed):elapsed>0?'▶ '+fmtSec(elapsed):'▶ 00:00'}
+          </button>
+          <button class="btn bd bs" style="font-size:10px;padding:2px 8px" onclick="delTask(${t.id})">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════ GOALS ═══════════════════
+function handleGoalImg(input){
+  const file=input.files[0];if(!file)return;
+  if(file.size>3*1024*1024){alert('Image too large, max 3MB');return;}
+  const reader=new FileReader();
+  reader.onload=e=>{document.getElementById('gl-img').value=e.target.result;};
+  reader.readAsDataURL(file);
+}
+function addGoal(){
+  const title=document.getElementById('gl-title').value.trim();
+  const price=parseFloat(document.getElementById('gl-price').value);
+  if(!title||isNaN(price)||price<=0){alert('Enter title and price');return;}
+  const saved=parseFloat(document.getElementById('gl-saved').value)||0;
+  const monthly=parseFloat(document.getElementById('gl-monthly').value)||0;
+  const img=document.getElementById('gl-img').value.trim();
+  const id=Date.now();
+  const goal={id,title,price,saved,monthly,targetDate:document.getElementById('gl-date').value,desc:document.getElementById('gl-desc').value,created:new Date().toISOString()};
+  if(img){D.goalImgs[id]=img;S('goalImgs',D.goalImgs);}
+  D.goals.push(goal);S('goals',D.goals);
+  document.getElementById('gl-title').value='';document.getElementById('gl-price').value='';
+  document.getElementById('gl-saved').value='';document.getElementById('gl-monthly').value='';
+  document.getElementById('gl-img').value='';document.getElementById('gl-desc').value='';
+  renderGoals();renderOverview();
+}
+function updateGoalSaved(id,delta){
+  const g=D.goals.find(g=>g.id===id);if(!g)return;
+  g.saved=Math.max(0,g.saved+delta);
+  S('goals',D.goals);renderGoals();renderOverview();
+}
+function deleteGoal(id){
+  D.goals=D.goals.filter(g=>g.id!==id);
+  delete D.goalImgs[id];
+  S('goals',D.goals);S('goalImgs',D.goalImgs);
+  renderGoals();renderOverview();
+}
+function renderGoals(){
+  const el=document.getElementById('goals-list');if(!el)return;
+  if(!D.goals.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">No goals yet. Add something you\'re working toward!</div>';return;}
+  el.innerHTML=D.goals.map(g=>{
+    const pct=Math.min(100,(g.saved/g.price*100));
+    const remaining=Math.max(0,g.price-g.saved);
+    const monthsLeft=g.monthly>0?Math.ceil(remaining/g.monthly):null;
+    const img=D.goalImgs[g.id];
+    return `<div class="goal-card">
+      ${img?`<img src="${img}" class="goal-img" onerror="this.style.display='none'">`:`<div class="goal-img-placeholder">🎯</div>`}
+      <div class="goal-body">
+        <div class="goal-title">${g.title}</div>
+        <div class="goal-price">AED ${g.price.toLocaleString()}</div>
+        <div class="goal-bar-wrap"><div class="goal-bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="goal-pct">${pct.toFixed(1)}% saved · AED ${g.saved.toLocaleString()} / AED ${g.price.toLocaleString()}</div>
+        ${monthsLeft!==null?`<div class="muted" style="font-size:11px;margin-bottom:6px">At AED ${g.monthly.toLocaleString()}/mo → ${monthsLeft} month${monthsLeft!==1?'s':''} away</div>`:''}
+        ${g.desc?`<div class="muted" style="font-size:11px;margin-bottom:8px">${g.desc}</div>`:''}
+        <div class="goal-actions">
+          <input type="number" placeholder="Add AED" id="gadd-${g.id}" style="width:90px;padding:6px 8px;font-size:12px"/>
+          <button class="btn ba bs" onclick="updateGoalSaved(${g.id},parseFloat(document.getElementById('gadd-${g.id}').value)||0)">+Save</button>
+          <button class="btn bo bs" onclick="aiAsk('For my goal &quot;${g.title}&quot; which costs AED ${g.price} and I have AED ${g.saved} saved, give me a specific plan to reach it faster')">✦ AI</button>
+          <button class="btn bd bs" onclick="deleteGoal(${g.id})">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  // Summary
+  const sum=document.getElementById('goals-summary');
+  if(sum){
+    const total=D.goals.reduce((s,g)=>s+g.price,0);
+    const saved=D.goals.reduce((s,g)=>s+g.saved,0);
+    sum.innerHTML=`
+      <div class="g2">
+        <div class="sb"><div class="sl">Total Target</div><div class="sv">AED ${total.toLocaleString()}</div></div>
+        <div class="sb"><div class="sl">Total Saved</div><div class="sv" style="color:var(--acc5)">AED ${saved.toLocaleString()}</div></div>
+      </div>
+      <div style="margin-top:10px">
+        <div class="row" style="justify-content:space-between;margin-bottom:4px;font-size:12px">
+          <span class="muted">Overall</span><span class="mono">${total>0?(saved/total*100).toFixed(1):'0'}%</span>
+        </div>
+        <progress value="${saved}" max="${Math.max(total,1)}"></progress>
+      </div>`;
+  }
+}
+
+// ═══════════════════ TIMER ═══════════════════
+let timerIv=null;
+function getElapsed(){
+  const ts=D.timerState;
+  if(!ts.running)return ts.elapsed;
+  return ts.elapsed+Math.floor((Date.now()-ts.startedAt)/1000);
+}
+function updateTimerDisplay(){
+  const el=document.getElementById('tmr-display');
+  if(el)el.textContent=fmtSec3(getElapsed());
+}
+function fmtSec3(s){
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+function timerStart(){
+  const label=document.getElementById('tmr-label').value.trim();
+  if(!label){alert('Enter a project/task label');return;}
+  if(D.timerState.running)return;
+  D.timerState={running:true,elapsed:D.timerState.elapsed,project:label,startedAt:Date.now()};
+  S('timerState',D.timerState);
+  clearInterval(timerIv);timerIv=setInterval(updateTimerDisplay,1000);
+  document.getElementById('tmr-start').disabled=true;
+  document.getElementById('tmr-pause').disabled=false;
+  document.getElementById('tmr-stop').disabled=false;
+  document.getElementById('tmr-proj-lbl').textContent='⏺ '+label;
+  renderOverviewTimer();
+}
+function timerPause(){
+  if(!D.timerState.running)return;
+  D.timerState.elapsed=getElapsed();D.timerState.running=false;D.timerState.startedAt=null;
+  S('timerState',D.timerState);clearInterval(timerIv);
+  document.getElementById('tmr-start').disabled=false;
+  document.getElementById('tmr-pause').disabled=true;
+  document.getElementById('tmr-proj-lbl').textContent='⏸ '+D.timerState.project;
+}
+function timerStop(){
+  const elapsed=getElapsed();
+  if(elapsed<5){alert('Too short');return;}
+  const notes=document.getElementById('tmr-notes').value;
+  D.timerLog.push({id:Date.now(),project:D.timerState.project,elapsed,notes,date:new Date().toISOString().split('T')[0]});
+  S('timerLog',D.timerLog);
+  D.timerState={running:false,elapsed:0,project:'',startedAt:null};
+  S('timerState',D.timerState);
+  clearInterval(timerIv);updateTimerDisplay();
+  document.getElementById('tmr-start').disabled=false;
+  document.getElementById('tmr-pause').disabled=true;
+  document.getElementById('tmr-stop').disabled=true;
+  document.getElementById('tmr-proj-lbl').textContent='No active session';
+  document.getElementById('tmr-label').value='';
+  document.getElementById('tmr-notes').value='';
+  renderTimerLog();renderOverviewTimer();
+}
+function renderTimerLog(){
+  const logs=[...D.timerLog].sort((a,b)=>b.id-a.id);
+  const totals=document.getElementById('tmr-totals');
+  const log=document.getElementById('tmr-log');
+  if(totals){
+    const map={};D.timerLog.forEach(l=>{map[l.project]=(map[l.project]||0)+l.elapsed;});
+    const sorted=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+    totals.innerHTML=sorted.length?sorted.map(([proj,sec])=>`
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--b1);font-size:13px">
+        <span>${proj}</span><span class="mono" style="color:var(--acc)">${fmtSec3(sec)}</span>
+      </div>`).join(''):'<div class="empty">No sessions yet</div>';
+  }
+  if(log){
+    log.innerHTML=logs.length?logs.slice(0,20).map(l=>`
+      <div class="li" style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:12px;font-weight:500">${l.project}</div>
+        <div class="muted" style="font-size:10px">${l.date}${l.notes?' · '+l.notes:''}</div></div>
+        <div class="row" style="gap:6px">
+          <span class="mono" style="font-size:13px;color:var(--acc)">${fmtSec3(l.elapsed)}</span>
+          <button class="btn bd bs" style="font-size:10px;padding:1px 6px" onclick="delTimerLog(${l.id})">✕</button>
+        </div>
+      </div>`).join(''):'<div class="empty">No logs</div>';
+  }
+}
+function delTimerLog(id){D.timerLog=D.timerLog.filter(l=>l.id!==id);S('timerLog',D.timerLog);renderTimerLog();}
+function restoreTimer(){
+  const ts=D.timerState;
+  if(ts.running||ts.elapsed>0){
+    const lbl=document.getElementById('tmr-label');
+    if(lbl&&ts.project)lbl.value=ts.project;
+    if(ts.running){
+      clearInterval(timerIv);timerIv=setInterval(updateTimerDisplay,1000);
+      document.getElementById('tmr-start').disabled=true;
+      document.getElementById('tmr-pause').disabled=false;
+      document.getElementById('tmr-stop').disabled=false;
+      const pl=document.getElementById('tmr-proj-lbl');
+      if(pl)pl.textContent='⏺ '+ts.project;
+    } else if(ts.elapsed>0){
+      document.getElementById('tmr-stop').disabled=false;
+    }
+    updateTimerDisplay();
+  }
+}
+function renderOverviewTimer(){
+  const el=document.getElementById('ov-timer-mini');if(!el)return;
+  const ts=D.timerState;
+  if(ts.running||ts.elapsed>0){
+    el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:13px;font-weight:500">${ts.project||'—'}</div>
+      <div class="muted" style="font-size:11px">${ts.running?'⏺ Running':'⏸ Paused'}</div></div>
+      <div class="mono" style="font-size:22px;color:var(--acc)">${fmtSec3(getElapsed())}</div>
+    </div>`;
+    setInterval(()=>{const e=document.getElementById('ov-timer-mini');if(e&&(D.timerState.running||D.timerState.elapsed>0)){e.querySelector('.mono').textContent=fmtSec3(getElapsed());}},1000);
+  } else {
+    el.innerHTML='<div class="empty" style="padding:20px">No active timer</div>';
+  }
+}
+
+// ═══════════════════ HABITS ═══════════════════
+function addHabit(){
+  const name=document.getElementById('hb-name').value.trim();
+  if(!name){alert('Enter habit name');return;}
+  D.habits.push({id:Date.now(),name,icon:document.getElementById('hb-icon').value||'✅',target:parseInt(document.getElementById('hb-target').value)||7});
+  S('habits',D.habits);
+  document.getElementById('hb-name').value='';
+  renderHabits();
+}
+function delHabit(id){D.habits=D.habits.filter(h=>h.id!==id);S('habits',D.habits);renderHabits();}
+function toggleHabit(hid,date){
+  const k=hid+'_'+date;D.habitLog[k]=!D.habitLog[k];S('habitLog',D.habitLog);renderHabits();
+}
+function renderHabits(){
+  const days=[];const today=new Date();
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);days.push({date:d.toISOString().split('T')[0],label:['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()]});}
+  const head=document.getElementById('hab-week-head');
+  if(head)head.innerHTML=days.map(d=>`<div style="width:26px;text-align:center;font-size:10px;color:var(--t3)">${d.label}</div>`).join('');
+  const el=document.getElementById('hab-list');
+  if(!el)return;
+  if(!D.habits.length){el.innerHTML='<div class="empty">No habits tracked</div>';return;}
+  el.innerHTML=D.habits.map(h=>`
+    <div class="hab-row">
+      <div style="font-size:16px;min-width:22px">${h.icon}</div>
+      <div style="flex:1;font-size:13px;font-weight:500;min-width:120px">${h.name}</div>
+      <div class="hab-cells">${days.map(d=>{
+        const done=D.habitLog[h.id+'_'+d.date];
+        return `<div class="hab-cell ${done?'on':''}" onclick="toggleHabit(${h.id},'${d.date}')">${done?'✓':''}</div>`;
+      }).join('')}</div>
+      <button class="btn bd bs" style="font-size:10px;padding:2px 8px;margin-left:8px" onclick="delHabit(${h.id})">✕</button>
+    </div>`).join('');
+  // Streaks
+  const streaks=document.getElementById('hab-streaks');
+  if(streaks){
+    streaks.innerHTML=D.habits.map(h=>{
+      let streak=0,d=new Date();
+      while(true){const k=h.id+'_'+d.toISOString().split('T')[0];if(D.habitLog[k]){streak++;d.setDate(d.getDate()-1);}else break;}
+      const weekDone=days.filter(d=>D.habitLog[h.id+'_'+d.date]).length;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--b1)">
+        <span style="font-size:13px">${h.icon} ${h.name}</span>
+        <div class="row" style="gap:6px">
+          <span class="tag ty">${streak}🔥</span>
+          <span class="tag tb">${weekDone}/7</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ═══════════════════ PROJECTS ═══════════════════
+function addProject(){
+  const name=document.getElementById('pj-name').value.trim();
+  if(!name){alert('Enter project name');return;}
+  D.projects.push({id:Date.now(),name,desc:document.getElementById('pj-desc').value,status:document.getElementById('pj-status').value,deadline:document.getElementById('pj-dl').value,tags:document.getElementById('pj-tags').value,created:new Date().toISOString()});
+  S('projects',D.projects);
+  document.getElementById('pj-name').value='';document.getElementById('pj-desc').value='';document.getElementById('pj-tags').value='';
+  renderProjects();buildNotifs();
+}
+function setProjectStatus(id,status){
+  const p=D.projects.find(p=>p.id===id);if(p)p.status=status;S('projects',D.projects);renderProjects();
+}
+function delProject(id){D.projects=D.projects.filter(p=>p.id!==id);S('projects',D.projects);renderProjects();}
+function uploadFiles(files){
+  Array.from(files).forEach(file=>{
+    if(file.size>4*1024*1024){alert(file.name+' too large (max 4MB)');return;}
+    const reader=new FileReader();
+    reader.onload=e=>{
+      D.files.push({id:Date.now()+Math.random(),name:file.name,size:file.size,type:file.type,data:e.target.result,projectId:document.getElementById('f-proj-sel').value,uploadedAt:new Date().toISOString()});
+      S('files',D.files);renderFiles();
+    };reader.readAsDataURL(file);
+  });
+}
+function dlFile(id){const f=D.files.find(f=>f.id===id);if(!f)return;const a=document.createElement('a');a.href=f.data;a.download=f.name;a.click();}
+function delFile(id){D.files=D.files.filter(f=>f.id!==id);S('files',D.files);renderFiles();}
+function renderProjects(){
+  const sel=document.getElementById('f-proj-sel');
+  if(sel)sel.innerHTML='<option value="">— None —</option>'+D.projects.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  const el=document.getElementById('pj-list');if(!el)return;
+  if(!D.projects.length){el.innerHTML='<div class="empty">No projects yet</div>';return;}
+  const smap={Active:'s-active',Paused:'s-paused',Done:'s-done',Idea:'s-idea'};
+  el.innerHTML=D.projects.map(p=>{
+    const files=D.files.filter(f=>f.projectId==p.id);
+    const timeSpent=D.timerLog.filter(l=>l.project===p.name).reduce((s,l)=>s+l.elapsed,0);
+    return `<div class="prj-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px">
+        <div>
+          <span style="font-size:14px;font-weight:600">${p.name}</span>
+          <span class="prj-status ${smap[p.status]||'s-active'}" style="margin-left:8px">${p.status}</span>
+        </div>
+        <div class="row" style="gap:6px;flex-shrink:0">
+          <select class="btn bo bs" style="font-size:11px;padding:4px 8px;width:auto" onchange="setProjectStatus(${p.id},this.value)">
+            ${['Active','Paused','Done','Idea'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+          <button class="btn bd bs" style="font-size:10px" onclick="delProject(${p.id})">✕</button>
+        </div>
+      </div>
+      ${p.desc?`<div class="muted" style="font-size:12px;margin-bottom:6px">${p.desc}</div>`:''}
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        ${p.deadline?`<span class="tag ty" style="font-size:10px">📅 ${p.deadline}</span>`:''}
+        ${timeSpent?`<span class="tag tp" style="font-size:10px">⏱ ${fmtSec3(timeSpent)}</span>`:''}
+        ${files.length?`<span class="tag tb" style="font-size:10px">📎 ${files.length} file(s)</span>`:''}
+        ${p.tags?`<span class="tag" style="font-size:10px;background:var(--bg4);border:1px solid var(--b2);color:var(--t2)">${p.tags}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  renderFiles();
+}
+function renderFiles(){
+  const el=document.getElementById('files-list');if(!el)return;
+  const fs=(n)=>n>1048576?(n/1048576).toFixed(1)+'MB':n>1024?(n/1024).toFixed(0)+'KB':n+'B';
+  el.innerHTML=D.files.map(f=>`
+    <div class="li" style="display:flex;align-items:center;gap:8px">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.name}</div>
+        <div class="muted" style="font-size:10px">${fs(f.size)} · ${f.uploadedAt.split('T')[0]}</div>
+      </div>
+      <button class="btn bo bs" style="font-size:11px" onclick="dlFile(${f.id})">↓</button>
+      <button class="btn bd bs" style="font-size:10px" onclick="delFile(${f.id})">✕</button>
+    </div>`).join('');
+}
+
+// ═══════════════════ JOURNAL ═══════════════════
+function saveJournal(){
+  const title=document.getElementById('jl-title').value.trim();
+  const body=document.getElementById('jl-body').value.trim();
+  if(!title||!body){alert('Enter title and content');return;}
+  D.journal.push({id:Date.now(),title,body,tag:document.getElementById('jl-tag').value,date:document.getElementById('jl-date').value||new Date().toISOString().split('T')[0]});
+  S('journal',D.journal);
+  document.getElementById('jl-title').value='';document.getElementById('jl-body').value='';
+  renderJournal();
+}
+function delJournal(id){D.journal=D.journal.filter(j=>j.id!==id);S('journal',D.journal);renderJournal();}
+function renderJournal(){
+  const el=document.getElementById('jl-list');if(!el)return;
+  const q=(document.getElementById('jl-srch')||{}).value||'';
+  let entries=[...D.journal].sort((a,b)=>b.id-a.id);
+  if(q)entries=entries.filter(e=>e.title.toLowerCase().includes(q.toLowerCase())||e.body.toLowerCase().includes(q.toLowerCase()));
+  if(!entries.length){el.innerHTML='<div class="empty">No entries yet</div>';return;}
+  const tmap={General:'tg',Work:'tb',Business:'tp',Study:'ty',Personal:'',Win:'tg',Problem:'tr'};
+  el.innerHTML=entries.slice(0,30).map(e=>`
+    <div class="jnl-entry">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><span style="font-size:14px;font-weight:600">${e.title}</span>
+        <span class="tag ${tmap[e.tag]||'tb'}" style="margin-left:8px;font-size:10px">${e.tag}</span></div>
+        <div class="row" style="gap:6px">
+          <span class="muted" style="font-size:11px">${e.date}</span>
+          <button class="btn bd bs" style="font-size:10px" onclick="delJournal(${e.id})">✕</button>
+        </div>
+      </div>
+      <div class="jnl-body">${e.body.replace(/\n/g,'<br>')}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════ OVERVIEW ═══════════════════
+function renderOverview(){
+  tickClock();
+  const now=new Date(),today=now.toISOString().split('T')[0];
+  const activeTasks=D.tasks.filter(t=>!t.done).length;
+  const overdue=D.tasks.filter(t=>!t.done&&t.deadline&&new Date(t.deadline)<now).length;
+  const inc=D.txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amt,0);
+  const exp=D.txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amt,0);
+  const totalGoals=D.goals.reduce((s,g)=>s+g.price,0);
+  const savedGoals=D.goals.reduce((s,g)=>s+g.saved,0);
+  const stats=document.getElementById('ov-stats');
+  if(stats)stats.innerHTML=`
+    <div class="sb"><div class="sl">Balance</div><div class="sv" style="color:${inc-exp>=0?'var(--acc5)':'var(--acc3)'}">${fc(inc-exp,D.cur)}</div></div>
+    <div class="sb"><div class="sl">Active Tasks</div><div class="sv">${activeTasks}${overdue?` <span style="color:var(--acc3);font-size:14px">(${overdue} late)</span>`:''}</div></div>
+    <div class="sb"><div class="sl">Goals Progress</div><div class="sv">${totalGoals>0?(savedGoals/totalGoals*100).toFixed(1):'0'}%</div></div>
+    <div class="sb"><div class="sl">Projects Active</div><div class="sv">${D.projects.filter(p=>p.status==='Active').length}</div></div>`;
+  // Tasks
+  const ot=document.getElementById('ov-tasks');
+  if(ot){
+    const urgent=D.tasks.filter(t=>!t.done).sort((a,b)=>{const po={high:0,med:1,low:2};return (po[a.priority]||1)-(po[b.priority]||1);}).slice(0,6);
+    ot.innerHTML=urgent.length?urgent.map(t=>{
+      const od=t.deadline&&new Date(t.deadline)<now;
+      return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--b1)">
+        <div class="pdot p${t.priority}"></div>
+        <div style="flex:1;font-size:12px">${t.title}</div>
+        ${t.deadline?`<span class="tag ${od?'tr':'tb'}" style="font-size:10px">${od?'LATE':new Date(t.deadline).toLocaleDateString()}</span>`:''}
+      </div>`;
+    }).join(''):'<div class="empty" style="padding:16px">All clear! 🎉</div>';
+  }
+  // Goals
+  const og=document.getElementById('ov-goals');
+  if(og){
+    og.innerHTML=D.goals.slice(0,4).map(g=>{
+      const pct=Math.min(100,(g.saved/g.price*100));
+      return `<div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+          <span>${g.title}</span><span class="mono">${pct.toFixed(0)}%</span>
+        </div>
+        <div class="spend-bar"><div class="spend-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('')||'<div class="empty" style="padding:16px">No goals set</div>';
+  }
+  // Budget
+  const ob=document.getElementById('ov-budget');
+  if(ob)ob.innerHTML=`
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--b1)"><span class="muted" style="font-size:12px">Income</span><span class="mono" style="color:var(--acc5);font-size:12px">+${fc(inc,D.cur)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--b1)"><span class="muted" style="font-size:12px">Expenses</span><span class="mono" style="color:var(--acc3);font-size:12px">-${fc(exp,D.cur)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0"><span class="muted" style="font-size:12px">Balance</span><span class="mono" style="font-size:14px;font-weight:700;color:${inc-exp>=0?'var(--acc5)':'var(--acc3)'}">${fc(inc-exp,D.cur)}</span></div>`;
+  renderOverviewTimer();
+}
+
+// ═══════════════════ INIT ═══════════════════
+function init(){
+  const today=new Date().toISOString().split('T')[0];
+  ['bdate','jl-date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today;});
+  renderOverview();renderBStats();renderTx();renderBCats();
+  renderTasks();renderGoals();renderTimerLog();restoreTimer();
+  renderHabits();renderProjects();renderFiles();renderJournal();
+  buildNotifs();
+  const hash=location.hash.replace('#','');
+  const pages=['overview','budget','tasks','goals','timer','habits','projects','journal'];
+  if(pages.includes(hash))pg(hash);
+}
+</script>
+</body>
+</html>
+HTMLEOF
+echo "Done. Lines: $(wc -l < /home/claude/omar595.html)"
